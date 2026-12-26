@@ -1,0 +1,52 @@
+---
+interface Props {
+	id: string;
+	name: string;
+}
+
+const { id, name } = Astro.props;
+---
+
+<section class="tool" id={id}>
+	<div class="about">
+		<div class="name"><slot name="glyph" /><h2>{name}</h2></div>
+		<slot />
+	</div>
+	<div class="demo"><slot name="demo" /></div>
+</section>
+
+<style>
+	.tool {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+		gap: 32px clamp(40px, 8vw, 120px);
+		padding: clamp(40px, 6vw, 80px) 0;
+		border-top: 1px solid var(--line);
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		font-size: 30px;
+	}
+	h2 {
+		font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+	}
+	.about :global(p) {
+		margin-top: 16px;
+		max-width: 27em;
+	}
+	.about :global(p.where) {
+		margin-top: 12px;
+		font-size: 0.9375rem;
+		color: var(--muted);
+	}
+	@media (max-width: 800px) {
+		.tool {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.demo {
+			max-width: 520px;
+		}
+	}
+</style>

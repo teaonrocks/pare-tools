@@ -1,0 +1,132 @@
+---
+import "../styles/global.css";
+import Hero from "../components/Hero.astro";
+import Tool from "../components/Tool.astro";
+import { busMarkup, invoiceMarkup, monthMarkup } from "../demos";
+import { INVOICE_NAME, INVOICE_URL } from "../site";
+
+const title = "Pare Tools";
+const description = "Three small tools by Archer Chua: a calendar, Singapore bus times and invoices.";
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={Astro.site} />
+		<link rel="canonical" href={Astro.site} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+	</head>
+	<body>
+		<div class="wrap">
+			<header><span class="wordmark">Pare Tools</span></header>
+			<main>
+				<Hero />
+				<div id="tools">
+					<Tool id="calendar" name="Pare Calendar">
+						<svg slot="glyph" class="glyph" viewBox="205 348 851 599" aria-hidden="true">
+							<circle cx="270" cy="419" r="64"></circle><rect x="378" y="348" width="471" height="143" rx="71.5"></rect>
+							<circle cx="270" cy="645" r="64"></circle><rect x="374" y="570" width="682" height="150" rx="75" fill="var(--grey)"></rect>
+							<circle cx="270" cy="875" r="64"></circle><rect x="376" y="804" width="313" height="143" rx="71.5"></rect>
+						</svg>
+						<p>Shows the whole month with event names already in it. Tap a day to see the details.</p>
+						<p class="where">It reads the calendars already on your iPhone, so there’s no new account. Not on the App Store yet.</p>
+						<div slot="demo" class="month" id="month-demo" set:html={monthMarkup(new Date())} />
+					</Tool>
+					<Tool id="bus" name="Pare Bus">
+						<svg slot="glyph" class="glyph" viewBox="252 212 520 600" aria-hidden="true">
+							<rect x="252" y="212" width="520" height="548" rx="116"></rect>
+							<rect x="312" y="690" width="96" height="122" rx="40"></rect><rect x="616" y="690" width="96" height="122" rx="40"></rect>
+							<rect x="324" y="300" width="376" height="236" rx="58" fill="var(--grey)"></rect>
+							<circle cx="372" cy="648" r="42" fill="var(--bg)"></circle><circle cx="652" cy="648" r="42" fill="var(--bg)"></circle>
+						</svg>
+						<p>Opens on your nearest stop in Singapore, with the next three arrivals and how full the first bus is.</p>
+						<p class="where">For iPhone, with no account or adverts. Not on the App Store yet.</p>
+						<Fragment slot="demo">
+							<div class="stop-head"><h3>Opp Blk 476</h3><p>78119 · Pasir Ris Dr 3</p></div>
+							<div id="bus-demo" set:html={busMarkup()} />
+						</Fragment>
+					</Tool>
+					<Tool id="invoice" name={INVOICE_NAME}>
+						<svg slot="glyph" class="glyph" viewBox="5 2 22 28" aria-hidden="true">
+							<path fill-rule="evenodd" d="M5 6a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v24l-5.5-3.6L16 30l-5.5-3.6L5 30ZM16 6.4a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8ZM13.8 15.2v5.6a2.2 2.2 0 0 0 4.4 0v-5.6a2.2 2.2 0 0 0-4.4 0Z"></path>
+						</svg>
+						<p>Line items, receipts and a clear list of who has paid. I use it for my own work as a live sound engineer.</p>
+						<p class="where">On the web, free while in beta.</p>
+						<a class="pill" href={INVOICE_URL}>Open {INVOICE_NAME}</a>
+						<div slot="demo" set:html={invoiceMarkup} />
+					</Tool>
+				</div>
+			</main>
+			<footer>
+				<p>Made by <a href="https://archerchua.com">Archer Chua</a>. <a href="https://github.com/teaonrocks/pare-tools">Source on GitHub</a>.</p>
+				<p>The examples use sample data.</p>
+			</footer>
+		</div>
+	</body>
+</html>
+
+<style>
+	.wrap {
+		max-width: 1180px;
+		margin: 0 auto;
+	}
+	header {
+		padding: 24px 0 clamp(40px, 8vw, 96px);
+	}
+	.pill {
+		margin-top: 20px;
+	}
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 4px 24px;
+		padding: 24px 0 40px;
+		border-top: 1px solid var(--line);
+		font-size: 0.875rem;
+		color: var(--muted);
+	}
+	footer a {
+		display: inline-block;
+		padding: 8px 0;
+	}
+	footer p {
+		padding: 8px 0;
+	}
+	footer p:first-child {
+		padding: 0;
+	}
+</style>
+
+<script>
+	import { busMarkup, monthMarkup } from "../demos";
+
+	const month = document.querySelector<HTMLElement>("#month-demo")!;
+	const agenda = () => month.querySelector(".agenda")!;
+	const now = new Date();
+	month.innerHTML = monthMarkup(now);
+	month.addEventListener("click", (event) => {
+		const day = (event.target as Element).closest<HTMLElement>(".day")?.dataset.day;
+		if (!day) return;
+		month.innerHTML = monthMarkup(now, Number(day));
+		// Redrawing replaces the button, so give focus back to the same day.
+		month.querySelector<HTMLElement>(`[data-day="${day}"]`)!.focus({ preventScroll: true });
+		agenda().setAttribute("role", "status");
+	});
+
+	const bus = document.querySelector<HTMLElement>("#bus-demo")!;
+	const opened = Date.now();
+	setInterval(() => {
+		bus.innerHTML = busMarkup(Math.floor((Date.now() - opened) / 60_000));
+	}, 15_000);
+</script>

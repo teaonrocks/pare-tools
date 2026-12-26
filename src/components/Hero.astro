@@ -1,0 +1,126 @@
+---
+// "Pare" means to cut away. On load the page crosses out its own padding and keeps one short sentence.
+---
+
+<h1 class="essay pared" id="essay">
+	<span class="cut">Most apps I tried did far more than I needed. </span><span class="keep">I wanted</span>{" "}
+	<span class="cut">to open something, get my answer and put the phone away. So I made </span><span class="keep"><a href="#calendar">a calendar</a><span class="only">,</span></span>{" "}
+	<span class="cut">with the event names right there in the month, </span><span class="keep"><a href="#bus">bus times</a></span>{" "}
+	<span class="cut">for the stop I’m already standing at, </span><span class="keep">and <a href="#invoice">invoices</a><span class="only">.</span></span>{" "}
+	<span class="cut">I can send after a weekend gig without paying for a subscription. </span><span class="keep">That’s all.</span>
+</h1>
+<div class="act"><button type="button" id="toggle" hidden>Read the long version</button></div>
+
+<style>
+	.essay {
+		font-size: clamp(1.625rem, 4.1vw, 3.375rem);
+		line-height: 1.2;
+		letter-spacing: -0.035em;
+		font-weight: 600;
+		text-wrap: wrap;
+	}
+	.essay.pared {
+		font-size: clamp(2.5rem, 7vw, 6rem);
+		line-height: 1.08;
+		letter-spacing: -0.045em;
+		font-weight: 700;
+	}
+	.keep {
+		display: inline-block;
+		transform-origin: 0 0;
+	}
+	.cut {
+		color: hsl(0 0% 57%);
+		background: linear-gradient(currentColor, currentColor) 0 56% / 0 0.06em no-repeat;
+	}
+	.striking .cut {
+		background-size: 100% 0.06em;
+		opacity: 0;
+		transition:
+			background-size 0.3s ease-out calc(var(--i) * 130ms),
+			opacity 0.25s calc(var(--i) * 130ms + 300ms);
+	}
+	.only,
+	.pared .cut {
+		display: none;
+	}
+	.pared .only {
+		display: inline;
+	}
+	a {
+		text-decoration-thickness: 0.055em;
+		text-underline-offset: 0.14em;
+	}
+	.act {
+		min-height: 44px;
+		margin: clamp(20px, 3vw, 36px) 0 clamp(56px, 9vw, 112px);
+	}
+	button {
+		min-height: 44px;
+		color: var(--muted);
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+	@media (hover: hover) {
+		button:hover {
+			color: var(--fg);
+		}
+	}
+	@media (prefers-color-scheme: dark) {
+		.cut {
+			color: hsl(0 0% 46%);
+		}
+	}
+</style>
+
+<script>
+	const essay = document.querySelector<HTMLElement>("#essay")!;
+	const toggle = document.querySelector<HTMLButtonElement>("#toggle")!;
+	const tools = document.querySelector<HTMLElement>("#tools")!;
+	const calm = matchMedia("(prefers-reduced-motion: reduce)");
+	const cuts = [...essay.querySelectorAll<HTMLElement>(".cut")];
+	const words = [...essay.querySelectorAll<HTMLElement>(".keep")];
+	const movers = [...words, toggle.parentElement!, tools];
+	const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+	cuts.forEach((cut, index) => cut.style.setProperty("--i", String(index)));
+
+	// Measure, change the layout, then move everything from its old place and size to its new one.
+	function setPared(pared: boolean) {
+		const before = movers.map((element) => element.getBoundingClientRect());
+		essay.classList.toggle("pared", pared);
+		essay.classList.remove("striking");
+		toggle.textContent = pared ? "Read the long version" : "Pare it down";
+		if (calm.matches) return;
+		const after = movers.map((element) => element.getBoundingClientRect());
+		movers.forEach((element, index) => {
+			const x = before[index].left - after[index].left;
+			const y = before[index].top - after[index].top;
+			const scale = index < words.length ? before[index].height / after[index].height : 1;
+			element.animate(
+				[{ transform: `translate(${x}px, ${y}px) scale(${scale})` }, { transform: "none" }],
+				{ duration: 700, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+			);
+		});
+	}
+
+	async function pare() {
+		toggle.disabled = true;
+		if (!calm.matches) {
+			essay.classList.add("striking");
+			await wait((cuts.length - 1) * 130 + 550);
+		}
+		setPared(true);
+		toggle.disabled = false;
+	}
+
+	toggle.hidden = false;
+	toggle.addEventListener("click", () => (essay.classList.contains("pared") ? setPared(false) : pare()));
+
+	// The short sentence is the default, so it still shows without scripts or with reduced motion.
+	if (!calm.matches && !location.hash && scrollY === 0) {
+		essay.classList.remove("pared");
+		toggle.textContent = "Pare it down";
+		toggle.disabled = true;
+		wait(450).then(pare);
+	}
+</script>
